@@ -309,6 +309,12 @@ bool CPUStats::UpdateCpuTemp() {
     return ret;
 }
 
+void CPUStats::SetZenergyGpuPower(float gpu_power_w) {
+    if (!m_cpuPowerData || m_cpuPowerData->source != CPU_POWER_ZENERGY)
+        return;
+    static_cast<CPUPowerData_zenergy*>(m_cpuPowerData.get())->gpu_power_w = gpu_power_w;
+}
+
 static bool get_cpu_power_k10temp(CPUPowerData* cpuPowerData, float& power) {
     CPUPowerData_k10temp* powerData_k10temp = (CPUPowerData_k10temp*)cpuPowerData;
 
@@ -397,10 +403,8 @@ static bool get_cpu_power_zenergy(CPUPowerData* cpuPowerData, float& power) {
     int64_t timeDiffMicro = std::chrono::duration_cast<std::chrono::microseconds>(timeDiff).count();
     uint64_t energyCounterDiff = energyCounterValue - powerData_zenergy->lastCounterValue;
 
-
     if (powerData_zenergy->lastCounterValue > 0 && energyCounterValue > powerData_zenergy->lastCounterValue)
-        power = (float) energyCounterDiff / (float) timeDiffMicro;
-
+    	power = std::max((float)energyCounterDiff / (float)timeDiffMicro - powerData_zenergy->gpu_power_w, 0.f);
     powerData_zenergy->lastCounterValue = energyCounterValue;
     powerData_zenergy->lastCounterValueTime = now;
 

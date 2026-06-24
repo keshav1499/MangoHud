@@ -112,15 +112,26 @@ void update_hw_info(const struct overlay_params& params, uint32_t vendorID)
          cpuStats.UpdateCoreMhz();
       if (real_params->enabled[OVERLAY_PARAM_ENABLED_cpu_temp] || logger->is_active() || real_params->enabled[OVERLAY_PARAM_ENABLED_graphs])
          cpuStats.UpdateCpuTemp();
-      if (real_params->enabled[OVERLAY_PARAM_ENABLED_cpu_power] || logger->is_active())
+      //if (real_params->enabled[OVERLAY_PARAM_ENABLED_cpu_power] || logger->is_active())
+      //   cpuStats.UpdateCpuPower();
+      // AFTER
+      if (real_params->enabled[OVERLAY_PARAM_ENABLED_gpu_stats] || logger->is_active()) {
+         if (gpus)
+              gpus->get_metrics();
+      }
+      if (real_params->enabled[OVERLAY_PARAM_ENABLED_cpu_power] || logger->is_active()) {
+         if (gpus && gpus->active_gpu())
+              cpuStats.SetZenergyGpuPower(gpus->active_gpu()->metrics.powerUsage);
          cpuStats.UpdateCpuPower();
+      }
 #endif
    }
+/*
    if (real_params->enabled[OVERLAY_PARAM_ENABLED_gpu_stats] || logger->is_active()) {
       if (gpus)
          gpus->get_metrics();
    }
-
+*/
 #ifdef __linux__
    if (real_params->enabled[OVERLAY_PARAM_ENABLED_battery])
       Battery_Stats.update();

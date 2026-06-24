@@ -123,6 +123,7 @@ struct CPUPowerData_zenergy : public CPUPowerData {
    FILE* energyCounterFile {nullptr};
    uint64_t lastCounterValue;
    Clock::time_point lastCounterValueTime;
+   float gpu_power_w {0.f};
 };
 
 struct CPUPowerData_rapl : public CPUPowerData {
@@ -192,6 +193,7 @@ public:
    const CPUData& GetCPUDataTotal() const {
       return m_cpuDataTotal;
    }
+   void SetZenergyGpuPower(float gpu_power_w);
 private:
    unsigned long long int m_boottime = 0;
    std::vector<CPUData> m_cpuData;
